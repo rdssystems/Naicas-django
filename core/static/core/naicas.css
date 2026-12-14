@@ -2,7 +2,7 @@
  * Identidade visual do Naicas: "material de escola de verdade".
  * Cores dos materiais das oficinas e do cerrado; Lexend (legibilidade) no app
  * todo; a fita crepe escrita a caneta (Kalam) é a assinatura e aparece só onde
- * diz "onde você está" (unidade na barra, login).
+ * diz "onde você está" (unidade na barra).
  *
  * Carregado DEPOIS do Bootstrap: sobrescreve variáveis, não reescreve componentes.
  */
@@ -127,10 +127,8 @@ h6.text-uppercase, .h6.text-uppercase {
     box-shadow: inset 0 -3px 0 var(--naicas-anil-escuro);
 }
 .navbar-naicas > .container-fluid { justify-content: flex-start; flex-wrap: nowrap; gap: 1rem; }
-.navbar-naicas .navbar-brand { flex: 1; min-width: 0; padding-block: 0.25rem; margin-right: 0; }
-.navbar-naicas .navbar-brand .fita { max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
-.navbar-naicas .navbar-brand:hover .fita,
-.navbar-naicas .navbar-brand:focus-visible .fita { transform: rotate(0deg); }
+.navbar-naicas .navbar-brand { display: flex; align-items: center; gap: .75rem; flex: 1; min-width: 0; padding-block: 0.25rem; margin-right: 0; }
+.logo-navbar { display: block; flex: 0 0 auto; width: 10.8rem; height: auto; }
 .navbar-naicas {
     --bs-navbar-color: rgba(255, 255, 255, 0.82);
     --bs-navbar-hover-color: #ffffff;
@@ -159,11 +157,12 @@ h6.text-uppercase, .h6.text-uppercase {
 .menu-desktop-unidades .dropdown-item { white-space: normal; }
 .menu-conta { gap: .6rem; }
 .menu-conta-nome { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
+.menu-conta-unidade { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; }
 
 /* Breakpoint lg original do Bootstrap, sincronizado com navegacao.js. */
 @media (min-width: 992px) {
     .navbar-naicas .botao-menu { display: none; }
-    .navbar-naicas .navbar-brand { flex: 0 1 auto; max-width: 10rem; }
+    .navbar-naicas .navbar-brand { flex: 0 1 auto; max-width: 16.8rem; }
     .menu-desktop { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 1rem; min-width: 0; }
 }
 @media (min-width: 992px) and (max-width: 1199.98px) {
@@ -172,8 +171,9 @@ h6.text-uppercase, .h6.text-uppercase {
     .menu-desktop .nav-link { padding-inline: .4rem; font-size: .8rem; }
     .menu-desktop .navbar-nav { gap: 0; }
     .menu-desktop .menu-conta { gap: .35rem; }
-    .menu-conta-nome { max-width: 5rem; }
-    .navbar-naicas .navbar-brand { max-width: 7rem; }
+    .menu-conta-nome, .menu-conta-unidade { max-width: 5rem; }
+    .navbar-naicas .navbar-brand { max-width: 12.9rem; gap: .4rem; }
+    .logo-navbar { width: 8.4rem; }
 }
 
 /* Navegação por toque, tanto em retrato quanto em paisagem. */
@@ -228,7 +228,6 @@ h6.text-uppercase, .h6.text-uppercase {
 .offcanvas-backdrop { --bs-backdrop-bg: var(--naicas-grafite); --bs-backdrop-opacity: .48; }
 @media (max-width: 575.98px) {
     .navbar-naicas .container-fluid { column-gap: .75rem !important; }
-    .navbar-naicas .fita { padding-inline: .6rem; font-size: 1rem; }
 }
 
 /* Nome do usuário + etiqueta do cargo, empilhados */
@@ -252,12 +251,6 @@ h6.text-uppercase, .h6.text-uppercase {
 .cargo-diretor { background: var(--naicas-cargo-diretor); }
 .cargo-coordenador { background: var(--naicas-cargo-coordenador); }
 .cargo-monitor { background: var(--naicas-cargo-monitor); }
-
-.faixa-foco {
-    background: var(--naicas-anil-claro);
-    border-bottom: 1px solid var(--bs-primary-border-subtle);
-    color: var(--naicas-anil-escuro);
-}
 
 /* ---------- Componentes ---------- */
 .cabecalho-pagina {
@@ -603,6 +596,8 @@ a.indicador:hover { border-color: var(--naicas-anil); }
 /* ---------- Login ---------- */
 .login-cabecalho { text-align: center; margin: 2.5rem 0 1.5rem; }
 .login-cabecalho p { margin-top: 0.9rem; color: var(--bs-secondary-color); }
+.login-marca { padding: 1.25rem; border-radius: var(--bs-border-radius-lg); background: var(--naicas-anil); }
+.login-marca img { display: block; width: 100%; max-width: 20rem; height: auto; margin-inline: auto; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }

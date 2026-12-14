@@ -3,6 +3,7 @@ from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.views.generic import TemplateView
 
+from . import acesso
 from .mixins import PerfilRequiredMixin
 
 
@@ -13,6 +14,11 @@ class HomeView(PerfilRequiredMixin, TemplateView):
     """
 
     template_name = 'core/home.html'
+
+    def get(self, request, *args, **kwargs):
+        if acesso.is_diretor(request.user) or acesso.is_coordenador(request.user):
+            return redirect('dashboard:painel')
+        return super().get(request, *args, **kwargs)
 
 
 def erro_403(request, exception=None):

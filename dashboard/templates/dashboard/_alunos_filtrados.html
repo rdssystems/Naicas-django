@@ -2,6 +2,7 @@
     <div class="card-body pb-0">
         <h2 class="h6 mb-1" id="titulo-alunos-encontrados">Atendidos encontrados <span class="badge text-bg-primary">{{ alunos_encontrados.paginator.count }}</span></h2>
         <p class="small text-muted mb-3">Atendidos que atendem a todos os filtros selecionados.</p>
+        <p><a href="{% url 'alunos:lista' %}?{{ filtros_querystring }}&amp;status=ATIVO">Pesquisar estes atendidos no cadastro</a></p>
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">

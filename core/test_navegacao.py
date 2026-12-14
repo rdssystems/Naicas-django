@@ -53,10 +53,11 @@ class NavegacaoPorPerfilTests(BaseAlunosTestCase):
     def test_menu_modal_preserva_destinos_por_perfil(self):
         for user in (self.diretor, self.coord_a, self.monitor):
             self.client.force_login(user)
-            resposta = self.client.get(reverse('core:home'))
+            resposta = self.client.get(reverse('core:home'), follow=True)
             self.assertContains(resposta, 'id="menu-principal"')
             self.assertContains(resposta, 'id="menu-desktop"', count=1)
-            self.assertNotContains(resposta, 'id="voltar-pagina"')
+            if user == self.monitor:
+                self.assertNotContains(resposta, 'id="voltar-pagina"')
             self.assertContains(resposta, 'data-bs-backdrop="true"')
             self.assertContains(resposta, 'data-bs-scroll="false"')
             self.assertContains(resposta, 'data-bs-keyboard="true"')
@@ -66,8 +67,9 @@ class NavegacaoPorPerfilTests(BaseAlunosTestCase):
             self.assertNotContains(resposta, 'navbar-collapse')
             self.assertContains(resposta, f'action="{reverse("usuarios:logout")}"')
             self.assertContains(resposta, 'csrfmiddlewaretoken')
-            for destino in ('core:home', 'oficinas:lista', 'escalas:grade'):
+            for destino in ('oficinas:lista', 'escalas:grade'):
                 self.assertContains(resposta, f'href="{reverse(destino)}"')
+            (self.assertContains if user == self.monitor else self.assertNotContains)(resposta, f'href="{reverse("core:home")}"')
             for destino in ('escolas:lista', 'usuarios:lista', 'anexos:tipos'):
                 verificar = self.assertContains if user == self.diretor else self.assertNotContains
                 verificar(resposta, f'href="{reverse(destino)}"')
@@ -78,7 +80,7 @@ class NavegacaoPorPerfilTests(BaseAlunosTestCase):
     def test_um_botao_voltar_em_listas_fichas_formularios_e_cronograma(self):
         self.client.force_login(self.diretor)
         destinos = [
-            ('core:home', []), ('dashboard:painel', []), ('alunos:lista', []),
+            ('dashboard:painel', []), ('alunos:lista', []),
             ('alunos:criar', []), ('alunos:detalhe', [self.aluno_a.pk]),
             ('alunos:etapa_dados', [self.aluno_a.pk]), ('alunos:etapa_responsaveis', [self.aluno_a.pk]),
             ('alunos:etapa_familia', [self.aluno_a.pk]), ('alunos:etapa_saude', [self.aluno_a.pk]),
@@ -108,16 +110,27 @@ class NavegacaoPorPerfilTests(BaseAlunosTestCase):
     def test_seletor_de_unidade_e_somente_do_diretor_e_preserva_foco(self):
         self.client.force_login(self.diretor)
         self.client.post(reverse('escolas:selecionar_foco'), {'escola': self.escola_a.pk})
-        resposta = self.client.get(reverse('core:home'))
+        resposta = self.client.get(reverse('dashboard:painel'))
         self.assertContains(resposta, f'<option value="{self.escola_a.pk}" selected>')
         self.assertEqual(self.client.session[CHAVE_SESSAO], self.escola_a.pk)
         self.client.force_login(self.coord_a)
-        resposta = self.client.get(reverse('core:home'))
+        resposta = self.client.get(reverse('dashboard:painel'))
         self.assertNotContains(resposta, 'id="menu-escola"')
         self.assertNotContains(resposta, 'id="desktop-escola"')
 
+    def test_unidade_aparece_junto_a_conta_sem_faixa_de_foco(self):
+        self.client.force_login(self.diretor)
+        self.client.post(reverse('escolas:selecionar_foco'), {'escola': self.escola_a.pk})
+        resposta = self.client.get(reverse('dashboard:painel'))
+        self.assertContains(resposta, f'class="menu-conta-unidade" title="{self.escola_a.nome}"')
+        self.assertNotContains(resposta, 'class="faixa-foco"')
+
+        self.client.force_login(self.coord_a)
+        resposta = self.client.get(reverse('dashboard:painel'))
+        self.assertContains(resposta, f'class="menu-conta-unidade" title="{self.escola_a.nome}"')
+
     def test_login_e_erro_de_acesso_tambem_tem_retorno(self):
-        self.assertContains(self.client.get(reverse('usuarios:login')), 'id="voltar-pagina"', count=1)
+        self.assertNotContains(self.client.get(reverse('usuarios:login')), 'id="voltar-pagina"')
         self.client.force_login(self.monitor)
         resposta = self.client.get(reverse('alunos:lista'))
         self.assertEqual(resposta.status_code, 403)

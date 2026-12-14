@@ -64,7 +64,7 @@ class PermissoesTests(BaseDashboardTestCase):
     def test_item_no_menu_so_para_diretor_e_coordenador(self):
         for user, aparece in ((self.diretor, True), (self.coord_alfa, True), (self.monitor, False)):
             self.client.force_login(user)
-            home = self.client.get(reverse('core:home'))
+            home = self.client.get(reverse('core:home'), follow=True)
             (self.assertContains if aparece else self.assertNotContains)(home, reverse('dashboard:painel'))
 
 

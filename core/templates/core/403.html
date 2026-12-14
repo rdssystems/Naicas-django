@@ -13,7 +13,7 @@
         {% endif %}
     </p>
     {% if is_diretor or is_coordenador or is_monitor %}
-        <a href="{% url 'core:home' %}" class="btn btn-outline-primary acao-retorno">Voltar ao início</a>
+        <a href="{% if is_monitor %}{% url 'core:home' %}{% else %}{% url 'dashboard:painel' %}{% endif %}" class="btn btn-outline-primary acao-retorno">{% if is_monitor %}Voltar ao início{% else %}Voltar à Visão Geral{% endif %}</a>
     {% elif user.is_authenticated %}
         <form method="post" action="{% url 'usuarios:logout' %}">
             {% csrf_token %}

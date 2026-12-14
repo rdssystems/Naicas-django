@@ -12,40 +12,71 @@
     <a href="{% url 'alunos:criar' %}" class="btn btn-primary"><i class="bi bi-person-plus"></i> Novo atendido</a>
 </div>
 
-<form method="get" class="filtros-pagina row g-2 mb-3">
-    <div class="col-md-4">
-        <input type="search" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Buscar por nome, nome da mãe ou CPF">
+<form method="get" class="filtros-pagina mb-3" aria-labelledby="titulo-busca-atendidos">
+    {% if request.GET.classificacao == 'pendente' %}<input type="hidden" name="classificacao" value="pendente">{% endif %}
+    <div class="mb-3">
+        <h2 class="h6 mb-1" id="titulo-busca-atendidos">Buscar atendidos</h2>
+        <p class="small text-muted mb-0">Combine os filtros para encontrar atendidos. A idade é calculada em anos completos.</p>
     </div>
-    {% if escolas %}
-    <div class="col-8 col-md-4">
-        <select name="escola" class="form-select">
-            <option value="">Todas as unidades</option>
-            {% for escola in escolas %}
-                <option value="{{ escola.pk }}" {% if request.GET.escola == escola.pk|stringformat:"s" %}selected{% endif %}>{{ escola.nome }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    {% endif %}
-    <div class="col-6 col-md-2">
-        <select name="turno" class="form-select">
-            <option value="">Todos os turnos</option>
-            {% for valor, rotulo in turnos %}<option value="{{ valor }}" {% if request.GET.turno == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-        </select>
-    </div>
-    <div class="col-6 col-md-2">
-        <select name="turma" class="form-select">
-            <option value="">Todas as turmas</option>
-            {% for valor, rotulo in turmas %}<option value="{{ valor }}" {% if request.GET.turma == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-        </select>
-    </div>
-    <div class="col-6 col-md-2 d-grid">
-        <select name="status" class="form-select" aria-label="Status do atendido">
-            <option value="">Todos os status</option>
-            {% for valor, rotulo in status_opcoes %}<option value="{{ valor }}" {% if request.GET.status == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-        </select>
-    </div>
-    <div class="col-6 col-md-2 d-grid">
-        <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+    {% if request.GET.classificacao == 'pendente' %}<p class="small text-muted mb-3">Filtro ativo: classificação pendente.</p>{% endif %}
+    {% if filtros.errors %}<div class="alert alert-danger small" role="alert">Revise os filtros indicados para buscar atendidos.</div>{% endif %}
+    <div class="row g-3">
+        <div class="{% if filtros.escola %}col-md-9{% else %}col-md-12{% endif %}">
+            <label for="busca-atendido" class="form-label">Nome ou CPF do atendido</label>
+            <input id="busca-atendido" type="search" name="q" value="{{ request.GET.q }}" class="form-control" placeholder="Digite para pesquisar">
+        </div>
+        {% if filtros.escola %}
+        <div class="col-md-3">
+            <label for="{{ filtros.escola.id_for_label }}" class="form-label">{{ filtros.escola.label }}</label>
+            {{ filtros.escola }}
+            {% if filtros.escola.errors %}<div id="{{ filtros.escola.auto_id }}_error" class="small text-danger mt-1">{{ filtros.escola.errors|join:", " }}</div>{% endif %}
+        </div>
+        {% endif %}
+        <div class="col-6 col-md-3">
+            <label for="filtro-turno" class="form-label">Turno</label>
+            <select id="filtro-turno" name="turno" class="form-select">
+                <option value="">Todos os turnos</option>
+                {% for valor, rotulo in turnos %}<option value="{{ valor }}" {% if request.GET.turno == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="filtro-turma" class="form-label">Turma</label>
+            <select id="filtro-turma" name="turma" class="form-select">
+                <option value="">Todas as turmas</option>
+                {% for valor, rotulo in turmas %}<option value="{{ valor }}" {% if request.GET.turma == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="filtro-status" class="form-label">Status</label>
+            <select id="filtro-status" name="status" class="form-select">
+                <option value="">Todos os status</option>
+                {% for valor, rotulo in status_opcoes %}<option value="{{ valor }}" {% if request.GET.status == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="{{ filtros.sexo.id_for_label }}" class="form-label">{{ filtros.sexo.label }}</label>
+            {{ filtros.sexo }}
+            {% if filtros.sexo.errors %}<div id="{{ filtros.sexo.auto_id }}_error" class="small text-danger mt-1">{{ filtros.sexo.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="{{ filtros.idade_operador.id_for_label }}" class="form-label">{{ filtros.idade_operador.label }}</label>
+            {{ filtros.idade_operador }}
+            {% if filtros.idade_operador.errors %}<div id="{{ filtros.idade_operador.auto_id }}_error" class="small text-danger mt-1">{{ filtros.idade_operador.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-6 col-md-3">
+            <label for="{{ filtros.idade.id_for_label }}" class="form-label">{{ filtros.idade.label }}</label>
+            {{ filtros.idade }}
+            {% if filtros.idade.errors %}<div id="{{ filtros.idade.auto_id }}_error" class="small text-danger mt-1">{{ filtros.idade.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="{{ filtros.mes_aniversario.id_for_label }}" class="form-label">{{ filtros.mes_aniversario.label }}</label>
+            {{ filtros.mes_aniversario }}
+            {% if filtros.mes_aniversario.errors %}<div id="{{ filtros.mes_aniversario.auto_id }}_error" class="small text-danger mt-1">{{ filtros.mes_aniversario.errors|join:", " }}</div>{% endif %}
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-2 pt-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i> Buscar atendidos</button>
+            <a href="{% url 'alunos:lista' %}" class="btn btn-outline-secondary">Limpar filtros</a>
+        </div>
     </div>
 </form>
 <p class="small text-muted mb-3">{{ totais_status.ativos }} atendido(s) ativo(s) · {{ totais_status.inativos }} inativo(s). Inativos aparecem ao final da listagem e não entram na contagem geral de atendidos.</p>
@@ -89,7 +120,7 @@
                     <td class="text-end"><a href="{% url 'alunos:detalhe' aluno.pk %}" class="btn btn-sm btn-outline-primary" aria-label="Visualizar ficha de {{ aluno.nome }}">Ficha</a></td>
                 </tr>
             {% empty %}
-                <tr><td colspan="{% if is_diretor and not escola_em_foco %}9{% else %}8{% endif %}" class="text-center text-muted py-4">Nenhum atendido encontrado.</td></tr>
+                <tr><td colspan="{% if is_diretor and not escola_em_foco %}9{% else %}8{% endif %}" class="text-center text-muted py-4">Nenhum atendido encontrado. Ajuste os filtros e tente novamente.</td></tr>
             {% endfor %}
             </tbody>
         </table>
@@ -100,11 +131,11 @@
 <nav class="mt-3">
     <ul class="pagination justify-content-center">
         {% if page_obj.has_previous %}
-            <li class="page-item"><a class="page-link" href="?{{ filtros_querystring }}&page={{ page_obj.previous_page_number }}">Anterior</a></li>
+            <li class="page-item"><a class="page-link" href="?{{ filtros_querystring }}&amp;page={{ page_obj.previous_page_number }}">Anterior</a></li>
         {% endif %}
         <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
         {% if page_obj.has_next %}
-            <li class="page-item"><a class="page-link" href="?{{ filtros_querystring }}&page={{ page_obj.next_page_number }}">Próxima</a></li>
+            <li class="page-item"><a class="page-link" href="?{{ filtros_querystring }}&amp;page={{ page_obj.next_page_number }}">Próxima</a></li>
         {% endif %}
     </ul>
 </nav>

@@ -45,7 +45,7 @@ class StatusAlunoTests(BaseAlunosTestCase):
         ultima = self.client.get(reverse('alunos:lista'), {'escola': self.escola_a.pk, 'page': 2})
         self.assertEqual(list(ultima.context['alunos']), [self.inativo, self.outro_inativo])
         self.assertEqual(ultima.context['filtros_querystring'], f'escola={self.escola_a.pk}')
-        self.assertContains(ultima, f'escola={self.escola_a.pk}&page=1')
+        self.assertContains(ultima, f'escola={self.escola_a.pk}&amp;page=1')
         filtrada = self.client.get(reverse('alunos:lista'), {'q': 'Aaron', 'status': Aluno.Status.INATIVO})
         self.assertEqual(list(filtrada.context['alunos']), [self.inativo])
         self.assertEqual(filtrada.context['totais_status']['ativos'], 0)

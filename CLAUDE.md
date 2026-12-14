@@ -48,6 +48,8 @@ As regras e decisões do projeto ficam neste arquivo. Leia antes de implementar 
 
 ## Estado atual
 
+A lista de atendidos compartilha os filtros de idade, aniversário e sexo com a Visão Geral. A logo fornecida aparece na navbar e no login; a unidade ativa aparece junto à conta, sem faixa de foco.
+
 A navegação mantém a organização original do desktop a partir de 992px: marca à esquerda, links e Configurações, lista de troca de unidade e conta à direita. Abaixo de 992px, marca à esquerda e hambúrguer à direita, com painel lateral modal. O botão Voltar foi removido das telas Início e login e permanece nas demais telas. A troca de largura fecha o painel e libera a página; CSS/JS têm versão na URL para atualizar o cache. Os links principais vêm de `core/_links_principais.html`, compartilhados por `core/_menu_desktop.html` e `core/_menu_lateral.html`. O JavaScript está em `core/static/core/navegacao.js`, com retorno seguro em `core/navegacao.py`.
 
 Os cards do cronograma mostram nome da oficina, Instrutor, Turma em formato compacto (A, B, C) e Horário. A linha antiga com turno e repetições de Turma foi removida. O nome do instrutor pode ser informado ao criar/editar o horário; vazio aparece como Não informado. A agenda reserva altura suficiente também para atividades curtas e largura mínima para oficinas simultâneas, sem alterar seus horários. Turnos filtrados começam próximo à primeira atividade, e recortes vazios mostram somente o aviso.
@@ -179,6 +181,8 @@ docker compose exec web python manage.py popular_demo [--seed 2026]   # randomiz
 
 ## Deploy
 
+A variável `NAICAS_SKIP_MIGRATIONS=1` no ambiente impede a execução de migrações na inicialização; use-a apenas quando o banco for compatível com o código implantado.
+
 Na VPS, executar `bash script.sh` (ou o alias legado `bash atualizar.sh`) para sincronizar o checkout com `origin/main`, criar backup automático do PostgreSQL antes de avançar commits, reconstruir o Compose e conferir o healthcheck. O deploy só aceita avanço fast-forward e aborta se houver alterações em arquivos rastreados; preserva `.env`, volumes, mídia e arquivos locais. Cada hospedagem mantém seu `.env` e volumes próprios, mas deve acompanhar a mesma branch `main`.
 
 Para ativar o deploy automático em uma VPS Linux com systemd, execute uma vez, como dono do checkout, `bash instalar_auto_update.sh`. O instalador usa sudo para criar `naicas-update.service` e `naicas-update.timer`. A cada minuto, `bash script.sh --auto` consulta `origin/main` sem pedir credenciais (o repositório é público), faz backup validado com `pg_restore --list`, avança o Git e reconstrói o Compose se houver atualização. O serviço roda como dono do checkout com acesso ao grupo do socket Docker, sem senha em arquivo e sem alterar os grupos permanentes do usuário. O timer inicia com o sistema e não depende do notebook, de GitHub Actions, de webhook nem de uma porta pública de entrada.
@@ -188,6 +192,8 @@ Instalado em 13/11/2026 na VPS `100.124.217.8`, checkout `/DATA/AppData/Naicas-d
 A revisão concluída fica em `.git/naicas-last-deploy`. Consultas sem novidades não acessam Docker nem reiniciam a aplicação; falhas após o merge não marcam sucesso e são tentadas novamente na próxima consulta. Logs: `sudo journalctl -u naicas-update.service -n 50 --no-pager`. Estado: `systemctl list-timers naicas-update.timer`. Parar novas atualizações: `sudo systemctl disable --now naicas-update.timer`. Para outras hospedagens, instalar o mesmo timer no respectivo checkout; o notebook Windows continua sendo a origem de desenvolvimento e envio dos commits. Os testes isolados do fluxo, sem banco ou Docker reais, rodam com `bash scripts/test_auto_update.sh` em Linux.
 
 ## Histórico
+
+- **2026-12-14** — Atualizados os filtros da lista de atendidos, a navegação e a identidade visual. A logo fornecida aparece no login e na navbar; a unidade ativa fica junto à conta, sem faixa de foco. Diretor e Coordenador retornam à Visão Geral. Por decisão do usuário, a vinculação de monitores que requer migração ficou fora deste deploy. `NAICAS_SKIP_MIGRATIONS=1` permite iniciar sem executar migrações.
 
 - **2026-11-13** — Ativação concluída no servidor com configuração Docker própria do serviço e timer habilitado. Login e service worker responderam HTTP 200 pelo acesso local com cabeçalho do proxy HTTPS; nove cenários isolados de atualização aprovados. Consultas sem novos commits verificadas com `Result=success`, sem reiniciar contêineres.
 

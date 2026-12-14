@@ -160,9 +160,11 @@ class LoginTests(BaseAcessoTestCase):
         self.assertEqual(self.client.get(reverse('core:home')).status_code, 403)
 
     def test_cada_papel_acessa_o_painel(self):
-        for user in (self.diretor, self.coord_a, self.monitor, self.superuser):
+        for user in (self.diretor, self.coord_a, self.superuser):
             self.client.force_login(user)
-            self.assertEqual(self.client.get(reverse('core:home')).status_code, 200, user)
+            self.assertRedirects(self.client.get(reverse('core:home')), reverse('dashboard:painel'), fetch_redirect_response=False)
+        self.client.force_login(self.monitor)
+        self.assertEqual(self.client.get(reverse('core:home')).status_code, 200)
 
     def test_logout_por_post(self):
         self.client.force_login(self.monitor)
@@ -303,7 +305,7 @@ class CargoNaBarraTests(BaseAcessoTestCase):
         ]
         for user, classe, rotulo in casos:
             self.client.force_login(user)
-            response = self.client.get(reverse('core:home'))
+            response = self.client.get(reverse('core:home'), follow=True)
             self.assertContains(response, f'<span class="cargo {classe}">{rotulo}</span>', html=False)
             outras = {'cargo-diretor', 'cargo-coordenador', 'cargo-monitor'} - {classe}
             for outra in outras:

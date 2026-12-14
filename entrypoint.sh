@@ -9,7 +9,11 @@ until pg_isready -h "${DB_HOST:-db}" -p "${DB_PORT:-5432}" -U "${DB_USER:-naicas
     sleep 1
 done
 
-python manage.py migrate --noinput
+if [ "${NAICAS_SKIP_MIGRATIONS:-0}" = "1" ]; then
+    echo "Migracoes desativadas para esta inicializacao."
+else
+    python manage.py migrate --noinput
+fi
 python manage.py collectstatic --noinput
 
 if [ "$DEBUG" = "True" ]; then

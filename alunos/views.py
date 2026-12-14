@@ -1,9 +1,12 @@
+import re
+
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Case, Count, IntegerField, Q, Value, When
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views import View
 from django.views.generic import DetailView, ListView
 
@@ -13,6 +16,7 @@ from core.validators import so_digitos
 from escolas.models import EscolaNaica
 
 from . import etapas
+from .filtros import FiltrosAlunosForm
 from .forms import (
     AlunoForm, ContatoEmergenciaFormSet, EnderecoForm, FichaSaudeForm, MembroFamiliarFormSet,
     OcorrenciaForm, ResponsavelForm, StatusAlunoForm,
@@ -43,13 +47,17 @@ class AlunoListView(CadastroAlunoMixin, ListView):
             *etapas.prefetches()
         )
         params = self.request.GET
+        self.filtros = FiltrosAlunosForm(params, user=self.request.user)
+        if not self.filtros.is_valid():
+            return qs.none()
+        qs = self.filtros.filtrar_alunos(qs, timezone.localdate())
         if busca := params.get('q', '').strip():
-            filtro = Q(nome__icontains=busca) | Q(nome_mae__icontains=busca)
-            if digitos := so_digitos(busca):
+            filtro = Q(nome__icontains=busca)
+            if re.fullmatch(r'[\d.\-\s]+', busca) and (digitos := so_digitos(busca)):
                 filtro |= Q(cpf__startswith=digitos)
             qs = qs.filter(filtro)
-        if (escola := params.get('escola')) and acesso.is_diretor(self.request.user):
-            qs = qs.filter(escola_id=escola)
+        if escola := self.filtros.cleaned_data.get('escola'):
+            qs = qs.da_unidade(escola)
         if turno := params.get('turno'):
             qs = qs.filter(turno=turno)
         if turma := params.get('turma'):
@@ -65,6 +73,7 @@ class AlunoListView(CadastroAlunoMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context['filtros'] = self.filtros
         # Filtro de unidade só na visão geral do Diretor (dentro de uma unidade é redundante).
         if acesso.is_diretor(self.request.user) and not acesso.escola_em_foco(self.request.user):
             context['escolas'] = EscolaNaica.objects.all()

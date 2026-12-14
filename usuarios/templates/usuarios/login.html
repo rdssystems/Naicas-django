@@ -4,7 +4,7 @@
 
 {% block title %}Entrar{% endblock %}
 
-{# Sem barra do topo: a fita grande do cabeçalho já faz o papel da marca. #}
+{# O cabeçalho apresenta a marca no lugar da barra do topo. #}
 {% block navbar %}{% endblock %}
 {% block retorno_pagina %}{% endblock %}
 
@@ -12,7 +12,7 @@
 <div class="row justify-content-center">
     <div class="col-sm-10 col-md-6 col-lg-4">
         <header class="login-cabecalho">
-            <span class="fita fita-grande">Naicas</span>
+            <div class="login-marca"><img src="{% static 'core/logo-naica.png' %}" alt="NAICA - Núcleo de Apoio Integral à Criança e ao Adolescente" width="5520" height="1725"></div>
             <p>Secretaria de Desenvolvimento Social</p>
         </header>
         <div class="card shadow-sm">

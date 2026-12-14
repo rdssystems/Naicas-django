@@ -45,6 +45,7 @@
                     {% elif is_coordenador %}<span class="cargo cargo-coordenador">Coordenador</span>
                     {% elif is_monitor %}<span class="cargo cargo-monitor">Monitor</span>{% endif %}
                 </span>
+                {% if active_escola %}<span class="menu-conta-unidade" title="{{ active_escola.nome }}"><i class="bi bi-building" aria-hidden="true"></i> {{ active_escola.nome }}</span>{% endif %}
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
                 <li><span class="dropdown-item-text small text-muted">

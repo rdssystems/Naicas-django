@@ -5,12 +5,12 @@ from django.utils import timezone
 from django.utils.http import urlencode
 from django.views import View
 
+from alunos.filtros import FiltrosAlunosForm, com_idade
 from core import acesso
 from core.mixins import PerfilRequiredMixin
 from escolas.models import EscolaNaica
 
 from . import grafico, indicadores
-from .filtros import FiltrosAlunosForm, com_idade
 
 
 class DashboardView(PerfilRequiredMixin, View):

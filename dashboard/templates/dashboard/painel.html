@@ -2,7 +2,7 @@
 {% load static l10n %}
 
 {% block title %}Dashboard{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'dashboard/painel.css' %}">{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'dashboard/painel.css' %}?v=20261211-1">{% endblock %}
 
 {% block content %}
 <div id="painel">
@@ -22,23 +22,7 @@
         </div>
     </header>
 
-    <div class="painel-layout{% if not filtros_validos %} painel-layout-completo{% endif %}">
-        {% if filtros_validos %}
-        <aside class="painel-lateral d-none d-xl-block">
-            <nav class="painel-indice card shadow-sm" aria-label="Seções do painel">
-                <p class="painel-indice-titulo mb-2">Neste painel</p>
-                <a href="#indicadores"><i class="bi bi-grid" aria-hidden="true"></i> Visão geral</a>
-                <a href="#titulo-filtros"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros de atendidos</a>
-                <a href="#operacao-hoje"><i class="bi bi-check2-square" aria-hidden="true"></i> Rotina de hoje</a>
-                <a href="#frequencia"><i class="bi bi-graph-up" aria-hidden="true"></i> Frequência</a>
-                <a href="#cadastros"><i class="bi bi-person-vcard" aria-hidden="true"></i> Cadastros</a>
-                <a href="#cronograma"><i class="bi bi-calendar3" aria-hidden="true"></i> Cronograma</a>
-                {% if unidades %}<a href="#unidades"><i class="bi bi-building" aria-hidden="true"></i> Unidades</a>{% endif %}
-            </nav>
-        </aside>
-        {% endif %}
-
-        <div class="painel-conteudo">
+    <div class="painel-conteudo">
             {% if filtros_validos %}
             <section class="row g-3 mb-4" id="indicadores" aria-label="Indicadores">
                 <div class="col-6 col-xl-3">
@@ -171,7 +155,6 @@
 
                 {% if unidades %}{% include "dashboard/_unidades.html" %}{% endif %}
             {% endif %}
-        </div>
     </div>
 </div>
 {% endblock %}

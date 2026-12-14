@@ -8,21 +8,24 @@ from . import acesso
 
 
 def _alternativa(request):
+    inicio = reverse('dashboard:painel') if acesso.is_diretor(request.user) or acesso.is_coordenador(request.user) else reverse('core:home')
     rota = request.resolver_match
     if rota is None:
         try:
             rota = resolve(request.path_info)
         except Resolver404:
-            return reverse('core:home')
+            return inicio
     namespace, nome, pk = rota.namespace, rota.url_name, rota.kwargs.get('pk')
     if namespace == 'usuarios' and nome == 'login':
+        return None
+    if namespace == 'dashboard' and nome == 'painel':
         return None
     if namespace == 'core' and nome == 'home':
         return reverse('dashboard:painel') if acesso.is_diretor(request.user) or acesso.is_coordenador(request.user) else None
     if namespace == 'alunos':
         if pk and nome != 'detalhe':
             return reverse('alunos:detalhe', args=[pk])
-        return reverse('alunos:lista') if nome != 'lista' else reverse('core:home')
+        return reverse('alunos:lista') if nome != 'lista' else inicio
     if namespace in ('anexos', 'matriculas') and nome == 'aluno' and pk:
         return reverse('alunos:detalhe', args=[pk])
     if namespace == 'escalas' and nome == 'editar' and pk:
@@ -34,7 +37,7 @@ def _alternativa(request):
     destino = listas.get(namespace)
     if destino and rota.view_name != destino:
         return reverse(destino)
-    return reverse('core:home')
+    return inicio
 
 
 def retorno_da_pagina(request):
