@@ -109,6 +109,7 @@ class AlunoDetailView(CadastroAlunoMixin, DetailView):
         context['ocorrencia_form'] = OcorrenciaForm()
         # Dado sensível: só vai para o template se o papel puder ver.
         user = self.request.user
+        context['pode_reativar'] = acesso.is_diretor(user)
         ficha = getattr(self.object, 'ficha_saude', None)
         context['pode_ver_saude_completa'] = acesso.pode_ver_saude_completa(user)
         context['pode_ver_saude_emergencia'] = acesso.pode_ver_saude_emergencia(user)
@@ -143,6 +144,24 @@ class AlunoStatusView(CadastroAlunoMixin, View):
             messages.success(request, f'Status de {aluno.nome} atualizado para {aluno.get_status_display()}.')
         else:
             messages.error(request, 'Selecione um status válido para o atendido.')
+        return redirect('alunos:detalhe', pk=aluno.pk)
+
+
+class AlunoReativarView(CadastroAlunoMixin, View):
+    http_method_names = ['post']
+
+    def tem_permissao(self, user):
+        return acesso.is_diretor(user)
+
+    def post(self, request, pk):
+        aluno = self.get_aluno()
+        alterados = Aluno.objects.filter(pk=aluno.pk, status=Aluno.Status.INATIVO).update(
+            status=Aluno.Status.ATIVO, atualizado_em=timezone.now(),
+        )
+        if alterados:
+            messages.success(request, 'Atendido reativado com sucesso.')
+        else:
+            messages.info(request, 'O atendido já está ativo.')
         return redirect('alunos:detalhe', pk=aluno.pk)
 
 

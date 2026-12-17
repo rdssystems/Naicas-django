@@ -54,6 +54,9 @@ class TerminologiaTests(BaseAlunosTestCase):
             for destino, args in destinos:
                 with self.subTest(user=user.username, destino=destino):
                     resposta = self.client.get(reverse(destino, args=args), {'escola': self.escola_a.pk})
+                    if destino == 'core:home':
+                        self.assertRedirects(resposta, reverse('dashboard:painel'))
+                        resposta = self.client.get(reverse('dashboard:painel'))
                     self.assertEqual(resposta.status_code, 200)
                     textos = ' '.join(TextosVisiveis(resposta.content.decode()).partes)
                     self.assertNotRegex(textos, r'(?i)\balunos?\b')
