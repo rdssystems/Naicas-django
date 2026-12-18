@@ -50,7 +50,7 @@ As regras e decisões do projeto ficam neste arquivo. Leia antes de implementar 
 
 ## Estado atual
 
-O esquema permite CPF pendente para ficha legada, mantendo obrigatoriedade nos novos cadastros comuns. O campo pode ser corrigido posteriormente pelo formulário, e a etapa de dados permanece pendente até isso ocorrer.
+O esquema permite CPF pendente para ficha legada, mantendo obrigatoriedade nos novos cadastros comuns. O campo pode ser corrigido posteriormente pelo formulário, e a etapa de dados permanece pendente até isso ocorrer. A matrícula 9129 de Pequis foi incluída na VPS como atendida ativa com CPF pendente no lote 10; ficha original e seis movimentações estão cifradas no histórico, e a revisão do lote 4 continua preservada.
 
 Reativação de atendidos implementada exclusivamente para Diretor, com botão na ficha inativa e endpoint POST protegido por papel, foco e CSRF. Sem alteração de esquema.
 
@@ -159,7 +159,7 @@ O dashboard aprovado é a referência estrutural para as telas do Naicas e para 
 
 ## Rodando local
 
-A migração `alunos.0009_aluno_cpf_pendente` permite CPF nulo sem alterar os CPFs existentes; deve ser aplicada antes de carregar fichas migradas sem CPF confirmado. Na VPS, `NAICAS_SKIP_MIGRATIONS=1` exige aplicar esta migração explicitamente após o deploy e antes da carga da matrícula 9129.
+A migração `alunos.0009_aluno_cpf_pendente` permite CPF nulo sem alterar os CPFs existentes; deve ser aplicada antes de carregar fichas migradas sem CPF confirmado. Na VPS, `NAICAS_SKIP_MIGRATIONS=1` exigiu sua aplicação explícita após o deploy e antes da carga da matrícula 9129.
 
 A migração `oficinas.0008_instrutor_do_cronograma` acrescenta o campo opcional do nome do instrutor, inicialmente vazio nos horários existentes. Diretor/Coordenador podem preenchê-lo ao editar cada horário; as designações históricas permanecem independentes.
 
@@ -201,7 +201,7 @@ A revisão concluída fica em `.git/naicas-last-deploy`. Consultas sem novidades
 
 ## Histórico
 
-- **2026-12-18** — Investigada a matrícula legada 9129 de Pequis: a atendida continua ativa na PRODAUB, mas o CPF da ficha falha na validação e não foi corrigido desde a extração de 15/12. A ficha ficou cifrada para revisão no lote 4; não havia cadastro correspondente na VPS. A pedido do usuário, criada a possibilidade de CPF pendente somente em ficha migrada, com CPF obrigatório no cadastro comum, correção validada na edição e aviso visível. Testes direcionados (13) e suíte ampliada de atendidos, painel e frequência (149) aprovados em PostgreSQL temporário. A carga individual preservará a ficha original e histórico cifrados, sem substituir os demais atendidos.
+- **2026-12-18** — Investigada a matrícula legada 9129 de Pequis: a atendida continua ativa na PRODAUB, mas o CPF da ficha falha na validação e não foi corrigido desde a extração de 15/12. A ficha ficou cifrada para revisão no lote 4; não havia cadastro correspondente na VPS. A pedido do usuário, publicada a revisão `00273ba` para CPF pendente somente em ficha migrada, com CPF obrigatório no cadastro comum, correção validada na edição e aviso visível. Testes direcionados (13) e suíte ampliada (149) aprovados em PostgreSQL temporário. Após backup cifrado restaurado, a migração `alunos.0009` foi aplicada explicitamente. O lote 10 criou o cadastro ativo 1711, um endereço, um familiar, dois contatos e histórico cifrado com seis eventos; a revisão original foi mantida. Backup da carga restaurado e conferido; listagem e ficha HTTP 200, `manage.py check` sem problemas, repetição idempotente. Caminhos: `/DATA/AppData/naicas-migracao/beatriz_esquema_20261218_111449/` e `/DATA/AppData/naicas-migracao/beatriz_carga_20261218_111851/`.
 
 - **2026-12-17** — A pedido do usuário, implementada reativação exclusiva do Diretor. O botão aparece somente na ficha inativa; Coordenadores e Monitores recebem 403 no endpoint dedicado. Preservados o escopo da unidade em foco, POST/CSRF, dados e histórico; operação repetida em ativo não grava novamente. Publicação preparada em checkout isolado da revisão em produção para preservar alterações locais alheias. Validação: 145 testes de atendidos, painel e frequência passaram em PostgreSQL temporário na VPS. Atualizada a expectativa do teste antigo da página inicial para o redirecionamento ao painel já existente. Sem migração de esquema nem reativação de cadastros reais durante os testes.
 
