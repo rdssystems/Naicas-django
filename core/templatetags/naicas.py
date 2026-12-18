@@ -8,6 +8,8 @@ register = template.Library()
 @register.filter
 def cpf(valor):
     """11 dígitos -> 000.000.000-00 (outros valores passam sem mudança)."""
+    if not valor:
+        return 'Pendente'
     d = so_digitos(valor)
     if len(d) != 11:
         return valor

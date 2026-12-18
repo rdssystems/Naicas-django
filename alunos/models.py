@@ -132,7 +132,10 @@ class Aluno(models.Model):
     turma = models.CharField('turma', max_length=1, choices=Turma.choices, null=True, blank=True)
     status = models.CharField('status', max_length=9, choices=Status.choices, default=Status.ATIVO, db_index=True)
     # Identificação
-    cpf = models.CharField('CPF', max_length=11, unique=True, validators=[validar_cpf])
+    # Uma ficha legada pode não ter CPF confirmado. NULL preserva a unicidade
+    # dos CPFs conhecidos sem criar identificadores artificiais.
+    cpf = models.CharField('CPF', max_length=11, unique=True, null=True, blank=True,
+                           validators=[validar_cpf])
     nome = models.CharField('nome completo', max_length=150)
     nome_mae = models.CharField('nome da mãe', max_length=150)
     data_nascimento = models.DateField('data de nascimento')

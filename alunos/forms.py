@@ -44,6 +44,11 @@ class AlunoForm(forms.ModelForm):
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        # Novos cadastros comuns continuam exigindo CPF. Uma ficha migrada sem
+        # CPF pode ser editada e preenchida assim que o documento for conferido.
+        self.fields['cpf'].required = not (self.instance.pk and self.instance.cpf is None)
+        if not self.fields['cpf'].required:
+            self.fields['cpf'].help_text = 'CPF pendente de confirmação; informe apenas após conferência.'
         self.fields['turno'].required = True
         self.fields['turma'].required = True
         # Preenchido quando o CPF já existe; a view usa para mostrar o link
@@ -61,6 +66,8 @@ class AlunoForm(forms.ModelForm):
 
     def clean_cpf(self):
         cpf = self.cleaned_data['cpf']
+        if not cpf:
+            return None
         existente = (
             Aluno.objects.select_related('escola').filter(cpf=cpf).exclude(pk=self.instance.pk).first()
         )

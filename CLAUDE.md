@@ -6,6 +6,8 @@ As regras e decisões do projeto ficam neste arquivo. Leia antes de implementar 
 
 ## Regras obrigatórias
 
+- **CPF pendente em ficha migrada:** `Aluno.cpf` aceita `NULL` para uma identificação ainda não confirmada, sem gerar CPF artificial. O cadastro comum continua exigindo CPF válido; a edição de uma ficha sem CPF permite mantê-lo pendente ou preenchê-lo após conferência. CPF conhecido permanece único e validado. A ficha e a lista mostram “Pendente”, e a etapa de dados não é concluída enquanto o CPF faltar. A fonte original deve permanecer preservada no histórico de migração cifrado.
+
 - **Este arquivo é a memória do projeto e deve estar sempre atualizado.** Ao terminar QUALQUER alteração (funcionalidade, correção, ajuste visual, decisão do usuário, mudança de infra), antes do commit:
   1. acrescente uma entrada no topo de **Histórico** (data, o que foi feito, decisões tomadas e o porquê);
   2. atualize as seções afetadas (**Estado atual**, **Regras obrigatórias**, **Rodando local**, **Pendências**);
@@ -47,6 +49,8 @@ As regras e decisões do projeto ficam neste arquivo. Leia antes de implementar 
 - **Cronograma de hoje no dashboard:** seguir a apresentação da Chamada geral de hoje, com uma linha por unidade que tenha atividades hoje, nome em destaque, quantidade de atividades e ação à direita. O controle Ver cronograma expande os horários, turnos, turmas e links das atividades da unidade na própria seção, sem alterar o foco da sessão. Preservar o recorte autorizado e a exclusão de atividades inativas, oficinas arquivadas e outros dias.
 
 ## Estado atual
+
+O esquema permite CPF pendente para ficha legada, mantendo obrigatoriedade nos novos cadastros comuns. O campo pode ser corrigido posteriormente pelo formulário, e a etapa de dados permanece pendente até isso ocorrer.
 
 Reativação de atendidos implementada exclusivamente para Diretor, com botão na ficha inativa e endpoint POST protegido por papel, foco e CSRF. Sem alteração de esquema.
 
@@ -155,6 +159,8 @@ O dashboard aprovado é a referência estrutural para as telas do Naicas e para 
 
 ## Rodando local
 
+A migração `alunos.0009_aluno_cpf_pendente` permite CPF nulo sem alterar os CPFs existentes; deve ser aplicada antes de carregar fichas migradas sem CPF confirmado. Na VPS, `NAICAS_SKIP_MIGRATIONS=1` exige aplicar esta migração explicitamente após o deploy e antes da carga da matrícula 9129.
+
 A migração `oficinas.0008_instrutor_do_cronograma` acrescenta o campo opcional do nome do instrutor, inicialmente vazio nos horários existentes. Diretor/Coordenador podem preenchê-lo ao editar cada horário; as designações históricas permanecem independentes.
 
 As migrações `alunos.0008_atendidos_e_inativacao`, `anexos.0003_atendidos_e_inativacao`, `frequencia.0004_atendidos_e_inativacao` e `matriculas.0002_atendidos_e_inativacao` atualizam rótulos, preservam identificadores e vínculos, convertem DESLIGADO em INATIVO e revisam os nomes dos tipos de documento e das permissões existentes. Aplique-as com `docker compose exec web python manage.py migrate`.
@@ -194,6 +200,8 @@ Instalado em 13/11/2026 na VPS `100.124.217.8`, checkout `/DATA/AppData/Naicas-d
 A revisão concluída fica em `.git/naicas-last-deploy`. Consultas sem novidades não acessam Docker nem reiniciam a aplicação; falhas após o merge não marcam sucesso e são tentadas novamente na próxima consulta. Logs: `sudo journalctl -u naicas-update.service -n 50 --no-pager`. Estado: `systemctl list-timers naicas-update.timer`. Parar novas atualizações: `sudo systemctl disable --now naicas-update.timer`. Para outras hospedagens, instalar o mesmo timer no respectivo checkout; o notebook Windows continua sendo a origem de desenvolvimento e envio dos commits. Os testes isolados do fluxo, sem banco ou Docker reais, rodam com `bash scripts/test_auto_update.sh` em Linux.
 
 ## Histórico
+
+- **2026-12-18** — Investigada a matrícula legada 9129 de Pequis: a atendida continua ativa na PRODAUB, mas o CPF da ficha falha na validação e não foi corrigido desde a extração de 15/12. A ficha ficou cifrada para revisão no lote 4; não havia cadastro correspondente na VPS. A pedido do usuário, criada a possibilidade de CPF pendente somente em ficha migrada, com CPF obrigatório no cadastro comum, correção validada na edição e aviso visível. Testes direcionados (13) e suíte ampliada de atendidos, painel e frequência (149) aprovados em PostgreSQL temporário. A carga individual preservará a ficha original e histórico cifrados, sem substituir os demais atendidos.
 
 - **2026-12-17** — A pedido do usuário, implementada reativação exclusiva do Diretor. O botão aparece somente na ficha inativa; Coordenadores e Monitores recebem 403 no endpoint dedicado. Preservados o escopo da unidade em foco, POST/CSRF, dados e histórico; operação repetida em ativo não grava novamente. Publicação preparada em checkout isolado da revisão em produção para preservar alterações locais alheias. Validação: 145 testes de atendidos, painel e frequência passaram em PostgreSQL temporário na VPS. Atualizada a expectativa do teste antigo da página inicial para o redirecionamento ao painel já existente. Sem migração de esquema nem reativação de cadastros reais durante os testes.
 

@@ -71,7 +71,8 @@ def etapas_pendentes(aluno):
 
 def registrar_etapas_do_cadastro():
     """Etapas 1-4 (chamado no AlunosConfig.ready)."""
-    registrar(Etapa(1, 'Dados do atendido', 'alunos:etapa_dados', lambda a: hasattr(a, 'endereco')))
+    registrar(Etapa(1, 'Dados do atendido', 'alunos:etapa_dados',
+                    lambda a: bool(a.cpf) and hasattr(a, 'endereco')))
     registrar(Etapa(
         2, 'Responsável', 'alunos:etapa_responsaveis', lambda a: bool(a.responsaveis_vinculos.all()),
         prefetch=('responsaveis_vinculos',),
